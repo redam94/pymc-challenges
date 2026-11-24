@@ -2662,6 +2662,27 @@ REGISTRY: dict[str, Dataset] = {
         "four stars the package documentation calls giants, points 11, 20, 30 and 34; the other 43 'are said "
         "to lie on the main sequence').",
     ),
+    # ---- examples (E130) ----
+    "e130_hpv": Dataset(
+        "e130_hpv.csv",
+        "https://raw.githubusercontent.com/chriscarmona/aistats2020smi/25242d8b75a16dffa4285b5628bbf210d0a9dfb0/R/HPV.R",
+        "HPV prevalence and cervical cancer incidence in 13 populations, women aged 55-64: the table of "
+        "Maucort-Boulch, Franceschi & Plummer (2008, Cancer Epidemiol Biomarkers Prev 17, 717-720) that "
+        "Plummer (2015, Statistics and Computing 25, 37-43) uses for the cut function, as the data frame "
+        "`HPV` of the R package aistats2020smi (Carmona & Nicholls, code of 'Semi-Modular Inference', "
+        "AISTATS 2020). Licence, as read in https://github.com/chriscarmona/aistats2020smi on 2026-11-24: "
+        "DESCRIPTION 'License: MIT + file LICENSE'; LICENSE.md 'MIT License / Copyright (c) 2021 "
+        "aistats2020smi authors / Permission is hereby granted, free of charge, to any person obtaining a "
+        "copy of this software and associated documentation files (the \"Software\"), to deal in the "
+        "Software without restriction'. Checked number for number against `plummer_data` of the R package "
+        "bettertogether (Jacob; 'License: GPL v2'). DERIVED by tools/build_e130_hpv.py (the four vectors "
+        "read out of the R source and renamed; the url is that R file, not a table) - keep the cached file "
+        "in data/ (md5 369f4bbcb8ec72697e2f636319767fc7).",
+        "One row per population (13, unnamed in the source, numbered in its order): population, "
+        "hpv_positive (women positive for high-risk HPV in the prevalence survey), survey_size (women "
+        "surveyed), cancer_cases (cervical cancer cases in the population's cancer registry), woman_years "
+        "(woman-years of follow-up behind those cases).",
+    ),
 }
 
 
