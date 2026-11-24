@@ -2683,6 +2683,28 @@ REGISTRY: dict[str, Dataset] = {
         "surveyed), cancer_cases (cervical cancer cases in the population's cancer registry), woman_years "
         "(woman-years of follow-up behind those cases).",
     ),
+    # ---- examples (E133) ----
+    "e133_telef": Dataset(
+        "e133_telef.csv",
+        "https://vincentarelbundock.github.io/Rdatasets/csv/robustbase/telef.csv",
+        "International telephone calls from Belgium, 1950-1973: the data frame `telef` of the R package "
+        "robustbase (Maechler et al.), from Rousseeuw & Leroy (1987), Robust Regression and Outlier "
+        "Detection, Wiley, page 26, table 2 ('taken from the Belgian Statistical Survey, published by the "
+        "Ministry of Economy'), as exported by Rdatasets "
+        "(https://vincentarelbundock.github.io/Rdatasets/doc/robustbase/telef.html). Licence, as read on "
+        "https://cran.r-project.org/web/packages/robustbase/index.html on 2026-11-24 (robustbase 0.99-7): "
+        "'License: GPL-2 | GPL-3 [expanded from: GPL (>= 2)]'. The gross errors are not described in the "
+        "package documentation; they are quoted from Purkayastha & Basu (2020, arXiv:2008.06987, appendix "
+        "B.0.2), who reanalyse the table: 'due to the use of another recording system (giving the total "
+        "number of minutes of these calls) from the year 1964 to 1969, the data contain heavy "
+        "contamination in the y-direction in that range. The years 1963 and 1970 are also partially "
+        "affected for the same reason.' DERIVED by tools/build_e133_telef.py (columns renamed, four-digit "
+        "year, `recording` added; the url is the unrenamed table) - keep the cached file in data/ "
+        "(md5 cecc9e6eefb1b2c43c69f303879f4ded).",
+        "One row per year (24): year (1950 to 1973), calls (international calls from Belgium, in tens of "
+        "millions as the table gives them), recording ('calls' for the 16 years said to be unaffected, "
+        "'minutes' for 1964-1969 when the other recording system was in use, 'partial' for 1963 and 1970).",
+    ),
 }
 
 
