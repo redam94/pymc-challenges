@@ -13,6 +13,8 @@ src/pymc_challenges/data.py           dataset registry (real data only, cached i
 notebooks/                            BUILD OUTPUT - never edit by hand
 tools/build.py                        source -> notebooks (executes examples and solutions)
 tools/inspect_nb.py                   print outputs / dump figures of an executed notebook
+src/pymc_challenges/scoreboard.py     time, peak memory, ESS/s, error and coverage per method
+tests/                                unittest for the helpers: `.venv/bin/python -m unittest discover -s tests`
 ```
 
 Exemplars to imitate: `notebook_src/challenges/C01_golf_putting.py` with
@@ -29,6 +31,17 @@ A notebook is **not done** until: the build succeeds; every `assert h.check(...)
 you have read the text outputs (r_hat, ESS, divergences) and *looked at the figures*; and
 every sentence of commentary agrees with what the outputs actually show. Never describe a
 result you have not seen.
+
+### Comparing methods: the scoreboard
+
+A notebook that compares methods on speed or honesty measures every one of them the same way,
+with `pymc_challenges.scoreboard.Scoreboard` (the module docstring has the full example):
+`with sb.track("NUTS"): ...` records wall time and the memory of the kernel and its children,
+`sb.score("NUTS", idata)` adds the smallest bulk ESS, ESS per second, and RMSE, coverage and
+interval width against the known answer passed as `truth=`, `sb.add(...)` records numbers
+measured elsewhere, and `sb.table()` / `sb.plot()` give the table and the figure. Draws without
+chains (VI, Laplace, Pathfinder) get no ESS unless you pass one: do not present independent draws
+from an approximation as an ESS comparable to MCMC's. A method that loses is reported as losing.
 
 ## Memory, CPU and GPU: this machine has 15 cores online, 64 GB and an RTX 3090 Ti
 
