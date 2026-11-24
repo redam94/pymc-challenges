@@ -2645,6 +2645,23 @@ REGISTRY: dict[str, Dataset] = {
         "The benchmark's 'perfect mapping': 1,097 pairs (id_abt, id_buy) that are the same product. Almost "
         "one-to-one: 16 Abt ids and 5 Buy ids appear in two pairs. 226 pairs have a price in both shops.",
     ),
+    # ---- examples (E131) ----
+    "e131_stars_cyg": Dataset(
+        "e131_stars_cyg.csv",
+        "https://vincentarelbundock.github.io/Rdatasets/csv/robustbase/starsCYG.csv",
+        "Hertzsprung-Russell diagram of the star cluster CYG OB1: the data frame `starsCYG` of the R package "
+        "robustbase (Maechler et al.), from Rousseeuw & Leroy (1987), Robust Regression and Outlier "
+        "Detection, Wiley, p. 27, table 3, as exported by Rdatasets "
+        "(https://vincentarelbundock.github.io/Rdatasets/doc/robustbase/starsCYG.html). Licence, as read on "
+        "https://cran.r-project.org/web/packages/robustbase/index.html on 2026-11-24 (robustbase 0.99-7): "
+        "'License: GPL-2 | GPL-3 [expanded from: GPL (>= 2)]'. DERIVED by tools/build_e131_stars_cyg.py "
+        "(columns renamed, `giant` added; the url is the unrenamed table) - keep the cached file in data/ "
+        "(md5 a7409e14efcf3810e1388c734caacb12).",
+        "One row per star (47): star (number in the table), log_te (logarithm of the effective surface "
+        "temperature), log_light (logarithm of the light intensity relative to the sun's), giant (1 for the "
+        "four stars the package documentation calls giants, points 11, 20, 30 and 34; the other 43 'are said "
+        "to lie on the main sequence').",
+    ),
 }
 
 
