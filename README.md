@@ -29,7 +29,7 @@ for every notebook, so this is optional. Later syncs drop it unless you repeat t
 
 ```
 notebooks/
-  examples/      E01-E92, E94-E124  modelling techniques; D01-D03 data preparation and analysis. Worked, narrated, executed.
+  examples/      E01-E92, E94-E133  modelling techniques; D01-D03 data preparation and analysis. Worked, narrated, executed.
   challenges/    C01-C15  your workspace. Tasks, empty cells, hints on request.
   solutions/     C01-C15  full reference solutions, executed, with commentary.
 ```
@@ -505,6 +505,62 @@ Which listing in one shop is the same product as which listing in another, and w
 | | Topic | Data | Key techniques |
 |---|---|---|---|
 | **E124** | Same product twice? Linking two shops' catalogues, and what the links do to a price comparison | Abt-Buy entity-resolution benchmark, Database Group of the University of Leipzig (Köpcke, Thor & Rahm 2010; CC BY 4.0): 1,081 + 1,092 product listings, 1,097 true links held out | Fellegi-Sunter latent-class mixtures on 39 agreement patterns via pm.Potential, a three-class fix for conditional dependence, a Numba Gibbs and Metropolis sampler over one-to-one matchings (after Sadinle 2017), calibration against held-out links, regression with links marginalised inside the likelihood, a model compiled once and refilled 300 times, a specification curve over 18 analysis paths |
+
+#### A million rows on a laptop (E125)
+
+What do you do when the table has a million rows and NUTS wants every one of them at every step? E125 fits one hierarchical logistic model of late flights six ways and scores each against a simulated truth: NUTS on a 50,000-row subsample, minibatch ADVI (mean-field and full-rank), Laplace, Pathfinder, and a yardstick built from seven Newton passes plus NUTS on the hierarchy. The expectation was that variational inference gets the means right and the spread wrong. It held only in part, and mostly through the optimiser: default ADVI is twelve times too wide, full-rank ADVI never converges and collapses on real data, and tuned mean-field is too narrow only where a closed form says it must be. Coverage does not flag it; the interval-width ratio and Pareto k do. Pathfinder fails at this size and does not shorten NUTS warm-up. A real month of flights repeats the comparison on held-out rows.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E125** | A million rows on a laptop: minibatch ADVI, Pathfinder and Laplace against NUTS | One million simulated flights with a known truth, generated in chunks; BTS Reporting Carrier On-Time Performance, January 2024 (547,271 flights, the re-coded table of E87; no licence or terms are stated for the source table) | `pm.Minibatch` with `total_size`, mean-field and full-rank ADVI with a decaying Adam rate, `fit_laplace` with exact second derivatives, `fit_pathfinder`, Newton passes plus NUTS on a quadratic likelihood as a full-data reference, interval-width ratio per parameter, Pareto k on a million rows, Pathfinder as a NUTS initialiser, held-out log score on real flights, a method scoreboard |
+
+#### Ten million rows, one thousand cells (E126)
+
+Before reaching for a faster sampler, ask whether the likelihood can be made smaller. E126 generates ten million flights in chunks and shows two exact compressions: a Bernoulli regression with categorical covariates collapses into binomial counts per cell (the same posterior in under two seconds at any number of rows), and a Gaussian regression collapses into 58 accumulated numbers. Then the approximate case, one continuous covariate. The bias of banding turns out to depend on the value that stands for each band, not on how many bands there are: band midpoints put the slope seven posterior standard deviations low, each cell's own mean stays within 0.6. A subsample weighted up to the full size covers 3% at a nominal 90%. On a real month of flights the compression is 50 to 1 rather than 10,000 to 1, still exact, and it shows that the model, not the compression, is what needs changing.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E126** | Ten million rows, one thousand cells: make the likelihood smaller before making the sampler faster | Ten million simulated flights with a known truth, generated in chunks; BTS Reporting Carrier On-Time Performance, January 2024 (547,271 flights, the re-coded table of E87; no licence or terms are stated for the source table) | binomial cells for a Bernoulli regression, Gaussian sufficient statistics accumulated chunk by chunk, rows against summaries on the same data, fit time against the number of rows, banding a continuous covariate with the bias measured, Newton on all rows as a reference, why a weighted subsample is overconfident, held-out log score and calibration on real flights, three method scoreboards |
+
+#### Integrate it out (E129)
+
+Some models carry one latent variable per observation, and the cheapest way to sample them is to remove those variables before sampling. E129 does it three ways, each against NUTS on everything and a simulated truth: discrete mixture labels summed out with `pymc_extras.marginalize` and recovered afterwards, 20,000 Gaussian states integrated exactly by a Kalman filter, and a Gaussian field under Poisson counts integrated approximately by a nested Laplace approximation written with banded solvers. The answers match where they can be checked. The expected saving of hours held only for the labels; for the continuous states NUTS runs in a minute and what it lacks is convergence and memory, so the gain is 300-fold in effective samples per second. The Laplace approximation is accurate down to a mean count of about a half and ten standard deviations wrong at 0.08, and no diagnostic of the approximation says so.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E129** | Integrate it out: summing labels, filtering states and a Laplace approximation inside the model | Simulated, with a known truth: 20,000 particle sizes from three populations, a 20,160-step series seen through noise, 2,000 counts on a latent log-intensity; British coal-mining disasters per year, 1851-1962 (`coal`, Jarrett 1979) | `pymc_extras.marginalize` and recovering labels, compound NUTS + Gibbs against `NormalMixture`, a Kalman likelihood three ways (`statespace`, `pytensor.scan`, `jax.lax.scan` through `wrap_jax`), a banded smoother, nested Laplace (INLA-style) with tridiagonal Newton steps, importance sampling of the hyperparameters with Pareto k, exact quadrature as a check, the rare-count regime where Laplace fails |
+
+#### Don't let the bad part leak (E130)
+
+A model built from two modules lets each one inform the other, which is a virtue until one of them is wrong. E130 uses the textbook case, HPV prevalence from surveys feeding a Poisson regression for cervical cancer in 13 populations, and a simulated twin of it in which the true prevalences are known. When the cancer model lacks a source of scatter, the joint posterior's 90% intervals for the prevalences cover 39%; the cut posterior, computed by multiple imputation with hundreds of nutpie refits, covers 91%. When the cancer model is right the joint posterior halves the survey's error, so cutting is not free, and a semi-modular dial sits between the two. The predictive check that reveals the leak is not the obvious one: it is the trusted module's data under the joint posterior. Repairing the wrong module beats containing it in every world tried.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E130** | Don't let the bad part leak: cutting feedback, the cut posterior, and a dial between cut and full | HPV prevalence and cervical cancer incidence in 13 populations (Maucort-Boulch, Franceschi & Plummer 2008, as used by Plummer 2015; from the R package aistats2020smi, MIT); a simulated twin with known prevalences in three worlds | full joint posterior against two-stage plug-in, the cut posterior by multiple imputation with compiled-once nutpie refits, why deleting the feedback term in one sampler is not the cut, semi-modular inference with a dial chosen by the ELPD of the trusted data, posterior predictive checks that do and do not show the leak, a spurious mode that default sampling enters, repairing the module with a negative binomial |
+
+#### Trust the likelihood a little less (E131)
+
+When the likelihood is wrong, the posterior interval can be confidently wrong too, and one remedy is to raise the likelihood to a power below one. E131 measures what that buys on a calibration line with a known slope. Plain heavy tails turn out to cost the coefficients nothing (91% coverage), so the notebook adds noise whose scale grows with the signal (68%). There the power that restores coverage differs by parameter, SafeBayes leaves the power at one in 82% of datasets, and the information-matching rule changes with the units of the predictor; only a rule aimed at the interval itself gets close. A Student-t with a model for the scale covers 91% with half the width. And tempering never moves the centre: on the stars of CYG OB1 every tempered posterior, and the Student-t, keeps the wrong slope that a two-population mixture corrects.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E131** | Trust the likelihood a little less: power posteriors, three ways to set the power, and when to fix the model instead | Simulated calibration lines with a known slope under two kinds of unmodelled noise; Hertzsprung-Russell diagram of the star cluster CYG OB1 (Rousseeuw & Leroy 1987, R package robustbase, GPL-2 or GPL-3): 47 stars, four documented giants | power posterior in closed form and with `pm.Potential`, coverage against the power over thousands of datasets, the sandwich ratio, SafeBayes, information matching (Lyddon, Holmes & Walker), matching a bootstrap spread, the loss-likelihood bootstrap, Student-t with and without a scale model, compiled-once nutpie refits, a two-population mixture for leverage outliers |
+
+#### Bag your posterior (E132)
+
+A wrong model does not make the posterior hesitate; with more data it becomes more sure. BayesBag averages the posteriors of bootstrap copies of the data, and E132 tests it on a discount trial in 40 stores with a known answer. When the model ignores that baskets from one store resemble each other, the standard 90% interval's coverage falls from 87% to 18% as the trial grows, and the bagged one stays near 90%, provided stores are resampled and not transactions. When the model aims at the wrong value, both intervals shrink onto it and bagging fails with it. With a right model the bagged interval is 1.4 times too wide. The mismatch index detects the first failure and misses three others, and fixing the model gives the same coverage with a narrower interval. Bagged model probabilities are far less sure than standard ones, on simulated ties and on bike-rental data.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E132** | Bag your posterior: BayesBag, the unit you resample, and what bagging cannot repair | A simulated discount test in 40 stores with a known answer, in three worlds; Capital Bikeshare daily counts 2011-2012 (`bike_day`, Fanaee-T & Gama 2013, UCI) | BayesBag from closed-form posteriors with bootstrap weights, resampling clusters against rows, coverage against sample size, the mismatch index and a tuned bootstrap size (Huggins & Miller), the B fits by nutpie refits with a weight vector and by `fit_laplace`, a beta-binomial repair, bagged posterior model probabilities, split-half agreement |
+
+#### Outliers you didn't model (E133)
+
+Some share of the readings comes from a process nobody wrote down. E133 compares five answers on a sensor with a known true level: a Gaussian posterior, a contamination mixture, a Student-t, the beta-divergence (density-power) posterior written with `pm.Potential`, and a Huber-loss Gibbs posterior. For contamination far from the bulk the beta-divergence posterior needs no model of the outliers and stays close to an oracle, for a price on clean data that follows a formula. It has two tuning constants, not one: left at a learning rate of 1, its interval depends on the units of the data. Contamination close to the bulk defeats every method, the true mixture included. On leverage points it holds further than the Student-t and then fails, and because these posteriors have several modes, where the chains start decides the answer. Real cases: the Belgian telephone series and the stars of E131.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E133** | Outliers you didn't model: the beta-divergence posterior, a Huber loss, and what each of them costs | Simulated sensor readings and calibration lines with a known share of contamination of four kinds; international telephone calls from Belgium 1950-1973 and the star cluster CYG OB1 (Rousseeuw & Leroy 1987, R package robustbase, GPL-2 or GPL-3) | contamination mixture, Student-t, beta-divergence posterior with its Gaussian closed form, Huber-loss Gibbs posterior, learning rate by sandwich matching, invariance to units, efficiency on clean data against beta, beta by the Hyvärinen score, estimate and coverage against the contamination fraction, leverage points, multimodality and starting values via `with_data` |
 
 ### Data work (D-series)
 

@@ -220,7 +220,7 @@ solution. Every check must be exercised by an `assert h.check(...)` in a solutio
 Do them in the same commit as the notebook, then run `uv run python tools/build_site.py` and look
 at the home page and the notebook's own page.
 
-- **README curriculum table.** Add the `| **E125** | topic | data | techniques |` row: the site
+- **README curriculum table.** Add the `| **E134** | topic | data | techniques |` row: the site
   reads each card's title, data and techniques from it.
 - **Cluster.** Add the id to exactly one of the fifteen clusters in `SERIES` in
   `tools/site_content.py`, the one a reader with that problem would open. Add a cluster only when
@@ -235,7 +235,7 @@ at the home page and the notebook's own page.
 - **Recently added: every new example goes first.** Put the new id at the front of `RECENT` in
   `tools/site_content.py`, newest first. This is the only edit that section needs: the sentence
   above the cards is generated from the series of the first entries, so never write that copy by
-  hand. If the build prints `note: E125 not in site_content.RECENT`, it has shown the example
+  hand. If the build prints `note: E134 not in site_content.RECENT`, it has shown the example
   first anyway; add it to the list so the order is the one you mean.
 
 ## Conventions
@@ -1152,6 +1152,64 @@ doubt run `uv run python -c "..."` to check:
     available"); plain `@njit` works in both. A two-class Fellegi-Sunter mixture on all pairs of
     a product catalogue finds brands, not matches: check the implied number of matches against
     the size of the smaller file.
+  - **A million rows: VI, Laplace and Pathfinder (E125).** `pm.Minibatch` output used as
+    `observed` must already have the likelihood's integer dtype: an int8 array raises "Variables
+    that depend on other nodes cannot be used for observed data" (cast to int32 first), and the
+    minibatches must be random draws, not consecutive blocks of a sorted file. A missing
+    `total_size` gives intervals about ten times too wide with no warning. ADVI's default
+    optimiser with 10,000 steps left mean-field sds about 12 times too wide on 1M rows; Adam with
+    a rate decaying from 0.02 to 0.0002 over 30,000 steps of 5,000 rows reached the mean-field
+    optimum, and full-rank ADVI did not converge beyond a few dozen parameters.
+    `pymc_extras.fit_laplace` with BFGS or L-BFGS-B returns the optimiser's quasi-Newton
+    inverse-Hessian estimate as the covariance (17 times too wide with L-BFGS-B):
+    `optimize_method="trust-exact", use_hess=True` gives the exact Hessian, and its success flag
+    can be False at a true mode, so check the gradient. `pmx.fit_pathfinder` on large data needs
+    `vectorize_logp=False, parallel=False` and returned Pareto k 1.8 on a 1M-row hierarchical
+    logistic model. For a GLM with many rows per parameter, a `pm.Potential` holding the
+    likelihood's quadratic expansion at the Newton MLE, sampled over the hierarchical prior,
+    matched row-level NUTS in under 2 s; it cannot be built when a group has no events.
+  - **Compressed likelihoods and timing (E126).** A model variable may not share its name with a
+    coordinate dimension: `pm.ZeroSumNormal("carrier", dims="carrier")` raises "Variable name
+    conflicts with an existing dimension name". `model.logp_dlogp_function(ravel_inputs=True)`
+    times one gradient cleanly; take the minimum of several evaluations, not the mean, because
+    another job doubles single timings. Word timing sentences loosely: the same fit took 35 to
+    60 s across builds. `e87_month_rows` is in the published file's order (its first 30,000 rows
+    hold 2 of 15 carriers): draw subsamples at random. Do not wait for a build with
+    `pgrep -f "tools/build.py E126"` inside the waiting command: the shell's own command line
+    matches the pattern.
+  - **Latents integrated out (E129).** nutpie stores every free random variable, and
+    `pm.sample(var_names=...)` only drops deterministics: 4,000 draws of 20,160 latent states
+    cost 645 MB and a 2.3 GB peak. `pymc_extras.marginalize(model, laplace_approx={x: Q})`
+    works but uses dense algebra (5 ms a gradient at 100 steps, over 3 GB at 800) and cannot
+    return the field. One Kalman gradient at 20,160 steps costs about 34 ms in
+    `pymc_extras.statespace`, 9.5 ms in `pytensor.scan` and 0.7 ms as a `jax.lax.scan` through
+    `pytensor.wrap_jax` with nutpie's JAX backend. `CategoricalGibbsMetropolis` evaluates the
+    whole model for every proposed label: about 2 s per sweep at 20,000 labels. A multiprocess
+    compound step forks, so run it before JAX is imported. The Pareto k of an importance sampler
+    built on a Laplace approximation stayed below 0.7 while the answer was 10 sd wrong.
+  - **Modules, cuts and refits from a chosen start (E130, E133).** A joint two-module model can
+    have a spurious mode that default `pm.sample` enters from a Beta(1,1) start: four chains
+    agreed on a mode with negligible mass at r_hat 1.03 and no divergences. With
+    `nutpie.compile_pymc_model(m).with_data(...)` the start is fixed at compile time, so write a
+    parameter as `loc + scale * raw` with `loc` and `scale` as `pm.Data` (or
+    `start + unit * pm.Flat(...)` with the prior as a `pm.Potential`) to choose where each refit
+    begins. `with_data` accepts arrays of a different length than at compile time.
+    `nutpie.sample(..., low_rank_modified_mass_matrix=True)` raised the smallest ESS of a
+    15-parameter joint posterior fourfold. `arviz_stats.base.array_stats.psislw(log_lik, axis=-1)`
+    takes the log-likelihood itself for LOO weights; `az.loo` on a hand-built DataTree costs
+    about 0.12 s a call, too slow for thousands of calls (a vectorised WAIC matched it within
+    0.1). Quantiles read from `np.cumsum` of a density on a grid are biased by half a step: use
+    the trapezoid rule.
+  - **Tempering, bagging and repeated datasets (E131, E132).** `compiled.with_data(x=..., y=...)`
+    refits a small regression on 200 points in 0.03 to 0.07 s, also when the likelihood is a
+    `pm.Potential` on `pm.Data`. A bootstrap copy is the original data with integer weights:
+    one `pm.Data("w")` vector multiplying a `pm.Potential` log-likelihood, refilled per copy.
+    Draw bootstrap counts with `rng.integers` plus one offset `np.bincount`;
+    `rng.multinomial` costs one binomial draw per category. `Scoreboard.score` accepts draws of
+    shape (draws, datasets) against a truth vector, which gives coverage over repeated datasets
+    (pass `ess=` by hand). `fit_laplace` takes 3.5 s cold against 0.1 to 0.3 s warm: do not
+    quote its first call as a fixed cost. Complementary halves of one dataset are negatively
+    dependent: use half-split checks only to compare methods.
 - Available and worth using where they fit: `pm.ZeroSumNormal`, `pm.Censored`,
   `pm.Truncated`, `pm.CustomDist`, `pm.Mixture`, `pm.NormalMixture`, `pm.OrderedLogistic`,
   `pm.LKJCholeskyCov`, `pm.GaussianRandomWalk`, `pm.AR`, `pm.gp.HSGP`, `pm.gp.HSGPPeriodic`,
