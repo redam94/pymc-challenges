@@ -1188,6 +1188,21 @@ doubt run `uv run python -c "..."` to check:
     optimal-transport library: quantile averaging in one dimension, and
     `scipy.optimize.linear_sum_assignment` in a fixed-point iteration for pictures in two. The
     scoreboard's polled memory is unreliable for evaluations of a few milliseconds.
+  - **Large spatial GPs in JAX (E128).** `pymc.sampling.jax.get_jaxified_logp(model,
+    negative_logp=False)` returns MINUS the log density (the flag is inverted in 6.3.2);
+    `get_jaxified_graph(inputs=model.value_vars, outputs=[model.logp()])` gives the plain one.
+    `pm.gp.HSGP.prior_linearized` orders a 2-D basis with the first axis running fastest and
+    centres X on the midrange of the points passed in: pass the domain corners with the points
+    to reproduce the basis in NumPy. With a Gaussian likelihood an HSGP reduces exactly to
+    `Phi.T @ Phi`, `Phi.T @ y` and `Phi.T @ 1`, so a gradient on 100,000 points costs 0.1 to 90
+    ms for 64 to 1,600 basis functions; `pm.gp.MarginalApprox` at 100,000 points is killed at
+    3 GB with 576 inducing points. A JAX log-likelihood that is a sum over blocks needs
+    `jax.custom_vjp` with value and gradient accumulated per block by `jax.lax.map` to keep
+    reverse-mode memory at one block; the rule survives `pytensor.wrap_jax`. Circulant embedding
+    fails silently when the torus is too small for the length-scale: check the largest
+    difference between the inverse FFT of the clipped eigenvalues and the target covariance.
+    The published HSGP rule for the number of basis functions is about the kernel, not about
+    dense data: at 100,000 readings the rank has to follow the resolution cells.
   - **Latents integrated out (E129).** nutpie stores every free random variable, and
     `pm.sample(var_names=...)` only drops deterministics: 4,000 draws of 20,160 latent states
     cost 645 MB and a 2.3 GB peak. `pymc_extras.marginalize(model, laplace_approx={x: Q})`
