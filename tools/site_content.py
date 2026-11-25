@@ -34,7 +34,7 @@ SERIES = [
                "working with posteriors as labelled arrays, and showing uncertainty so that a reader can act on "
                "it."),
     dict(key="inference", title="Inference and computation",
-         ids=["E09", "E12", "E14", "E62", "E86", "E125", "E126", "E129", "E130", "E131", "E132", "E133"],
+         ids=["E09", "E12", "E14", "E62", "E86", "E125", "E126", "E127", "E129", "E130", "E131", "E132", "E133"],
          intro="What to do when plain NUTS is not enough: your own JAX code with gradients inside a model, "
                "samplers and approximations beyond the default, inference without a likelihood, ensembles on a "
                "GPU, and how to tell when a model cannot answer the question at all. Then two questions every "
@@ -120,7 +120,7 @@ SERIES_BY_KEY = {s["key"]: s for s in SERIES}
 # The examples under "Recently added" on the home page, newest first. Put a new example at the front.
 # recent_ids() adds any example numbered above everything listed here, so the section cannot fall
 # behind, and recent_intro() writes the sentence above the cards: there is no copy to keep in step.
-RECENT = ["E133", "E132", "E131", "E130", "E129", "E126", "E125", "E124", "E123","E122", "E121", "E120","E119", "E118", "E117", "E116", "E115", "E114", "E113", "E112", "E111", "E110", "E109", "E108", "E107", "E106", "E105", "E104", "E103", "E102", "E101", "E100", "E99", "E98", "E97", "E96", "E92", "E95", "E94", "E90", "E88", "E91", "E87", "E89"]
+RECENT = ["E133", "E132", "E131", "E130", "E129", "E127", "E126", "E125", "E124", "E123","E122", "E121", "E120","E119", "E118", "E117", "E116", "E115", "E114", "E113", "E112", "E111", "E110", "E109", "E108", "E107", "E106", "E105", "E104", "E103", "E102", "E101", "E100", "E99", "E98", "E97", "E96", "E92", "E95", "E94", "E90", "E88", "E91", "E87", "E89"]
 
 
 def _number(eid: str) -> int:
@@ -172,7 +172,7 @@ CARD_FIGURE = {
     "E108": "E108_usual_salt_intake.gif", "E109": 1, "E110": 1, "E111": 1, "E112": 1, "E113": 1, "E114": 1, "E115": 1,
     "E116": 1, "E117": 1, "E118": 9, "E119": 4, "E120": 10,
     "E121": 8, "E122": 2, "E123": 9, "E124": 5,
-    "E125": 3, "E126": 3, "E129": 8, "E130": 7, "E131": 3, "E132": 3, "E133": 5,
+    "E125": 3, "E126": 3, "E127": 2, "E129": 8, "E130": 7, "E131": 3, "E132": 3, "E133": 5,
 }
 
 
@@ -621,6 +621,9 @@ def guide_page(ctx):
         ("Millions of rows, and NUTS wants all of them at every step",
          "Compress the likelihood exactly (cells, sufficient statistics); then Laplace, minibatch ADVI or a subsample",
          f"{L('E126')}, {L('E125')}"),
+        ("The table does not fit one chain's memory, or arrives as many files",
+         "Sample shards separately and combine: consensus, Gaussian product, Wasserstein barycentre; watch the number of shards",
+         f"{L('E127')}"),
         ("One latent variable per observation: labels, states or a field",
          "Sum or integrate them out before sampling: marginalised labels, a Kalman filter, a nested Laplace",
          f"{L('E129')}"),

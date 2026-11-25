@@ -1177,6 +1177,17 @@ doubt run `uv run python -c "..."` to check:
     hold 2 of 15 carriers): draw subsamples at random. Do not wait for a build with
     `pgrep -f "tools/build.py E126"` inside the waiting command: the shell's own command line
     matches the pattern.
+  - **Shards and combined sub-posteriors (E127).** `nutpie.sample` keeps warm-up statistics in
+    `warmup_sample_stats`: summing `n_steps` from `sample_stats` alone undercounts the gradients
+    of a fit. One compiled model refilled with `with_data` fits a small cell-level shard in 40
+    to 80 ms with four chains of 1,000 draws (about 1,500 shard fits in 80 s). Tempering a prior
+    on its natural scale and combining draws on the unconstrained scale counts the Jacobian K
+    times: put the prior on the scale of combination (a Normal on `log_tau`). Consensus weights
+    estimated from draws are good to a per cent or two, which is about one posterior sd of error
+    when sub-posteriors disagree by 20 standard errors. A Wasserstein barycentre needs no
+    optimal-transport library: quantile averaging in one dimension, and
+    `scipy.optimize.linear_sum_assignment` in a fixed-point iteration for pictures in two. The
+    scoreboard's polled memory is unreliable for evaluations of a few milliseconds.
   - **Latents integrated out (E129).** nutpie stores every free random variable, and
     `pm.sample(var_names=...)` only drops deterministics: 4,000 draws of 20,160 latent states
     cost 645 MB and a 2.3 GB peak. `pymc_extras.marginalize(model, laplace_approx={x: Q})`
