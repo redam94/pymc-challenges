@@ -29,7 +29,7 @@ for every notebook, so this is optional. Later syncs drop it unless you repeat t
 
 ```
 notebooks/
-  examples/      E01-E92, E94-E133  modelling techniques; D01-D03 data preparation and analysis. Worked, narrated, executed.
+  examples/      E01-E92, E94-E137  modelling techniques; D01-D03 data preparation and analysis. Worked, narrated, executed.
   challenges/    C01-C15  your workspace. Tasks, empty cells, hints on request.
   solutions/     C01-C15  full reference solutions, executed, with commentary.
 ```
@@ -577,6 +577,38 @@ Some share of the readings comes from a process nobody wrote down. E133 compares
 | | Topic | Data | Key techniques |
 |---|---|---|---|
 | **E133** | Outliers you didn't model: the beta-divergence posterior, a Huber loss, and what each of them costs | Simulated sensor readings and calibration lines with a known share of contamination of four kinds; international telephone calls from Belgium 1950-1973 and the star cluster CYG OB1 (Rousseeuw & Leroy 1987, R package robustbase, GPL-2 or GPL-3) | contamination mixture, Student-t, beta-divergence posterior with its Gaussian closed form, Huber-loss Gibbs posterior, learning rate by sandwich matching, invariance to units, efficiency on clean data against beta, beta by the Hyvärinen score, estimate and coverage against the contamination fraction, leverage points, multimodality and starting values via `with_data` |
+
+#### A trust dial for observational data (E134)
+
+A 50-store randomised test of a new display says +0.24 with an interval from harmful to very good; 5,000 stores where managers chose who got it say +1.0, precisely, because they picked stores with strong local demand. The truth is 0.2. E134 fuses the two with Causal-ICM (Dimitriou et al. 2026, arXiv 2611.37514): the causal and observational response surfaces are two Gaussian processes whose prior correlation rho is the sensitivity dial, from trial only at 0 to full pooling at 1. The paper's closed-form posterior is checked against the same model in PyMC on a Hilbert-space basis, refitted along rho from one compiled nutpie model. The interval leaves zero at rho of about 0.96, where the true biases happen to sit; the trial makes the confounding bias itself learnable, loosely at this size; no observational study, however large, shrinks the uncertainty below sqrt(1 - rho^2) of the trial's; and a prior on rho rules out full pooling and little else. Continues E107. Runs in about 4 minutes, about 1 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E134** | A trust dial for observational data: Causal-ICM data fusion of a small trial and a big confounded study | Simulated with a known effect: a 50-store randomised test and a 5,000-store observational record confounded by unmeasured local demand, after the simulation design of Dimitriou et al. (2026, arXiv 2611.37514) | multi-task (intrinsic coregionalisation) Gaussian processes, the prior correlation as a sensitivity parameter, the paper's closed-form fusion posterior, Hilbert-space GP basis checked against the exact kernel, compiled-once nutpie refits along rho with `with_data`, tipping point, observational-only sensitivity curve, posterior of the confounding bias against the truth by quadrature, the variance floor as the observational study grows (conjugate posterior on the basis), a prior on rho |
+
+#### Where spend stops paying (E135)
+
+A planner wants to know whether the last \$17.5k of weekly spend per market buys anything; spend was planned on a demand score that also drives sales, so raw sales keep rising where the true curve is flat. E135 builds cross-fitted doubly robust pseudo-outcomes for a continuous treatment and the monotone simultaneous confidence bands of Doss & VandenBerg (2026, arXiv 2611.33440), with one-sided kernels, a multiscale penalty and Monte Carlo critical values; the in-fold nuisance term the paper adds would otherwise understate the standard error by up to half. The bands cover the curve and adapt to the flat stretch, but are too wide to say the extra spend does not pay. A Bayesian analogue in PyMC (monotone splines on the pseudo-outcomes, a cut posterior with fold-level random curves) shows how positive-increment priors invent a slope on a flat stretch, and how projecting an unconstrained posterior onto monotone curves avoids it; replicate data sets grade coverage and the decision. Runs in about 4 minutes, about 1 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E135** | Where spend stops paying: shape-constrained confidence bands for a confounded dose-response curve | Simulated: 2,000 market-weeks of planned media spend and sales with a known saturating curve, after the simulation design of Doss & VandenBerg (2026, arXiv 2611.33440) with ten times stronger confounding | cross-fitted doubly robust pseudo-outcomes for a continuous treatment (Kennedy et al.), in-fold dependence and its eta variance term, one-sided-kernel monotone simultaneous bands with a multiscale penalty, Monte Carlo critical values with Makarov and joint-Gaussian combination, adaptivity, monotone spline regression in PyMC with fold-level random curves, the bias of positive-increment priors on flat stretches, the projection posterior, simultaneous credible bands, compiled-once nutpie refits, coverage over replicate data sets |
+
+#### What two logs agree on (E136)
+
+Targeted display reached customers with high purchase intent, which nobody measured, so a regression says the ad is worth \$8.50 per customer against a true \$3 and a break-even of \$5.25. Two rich logs, browsing and a loyalty app, both carry the hidden intent, along with their own high-variance "style". E136 learns proxies from them by X-conditional ridge CCA, the closed-form contrastive objective of Hong, Gao & Liu (2026, arXiv 2611.32708), on an unlabeled pool, and uses them in proximal 2SLS and in a Bayesian proximal IV model in PyMC. PCA proxies keep the style and lose the confounder from a modest style level on, and the Bayesian model built on them is confidently wrong; CCA proxies recover \$3 at every style level. Using the proxies as covariates, fitting CCA in-sample on a small campaign, or keeping too few proxies each break the estimate in a way the notebook measures. Runs in about 1.5 minutes, under 1 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E136** | What two logs agree on: learning proxies for a hidden confounder, and a Bayesian proximal model | Simulated with a known truth: 3,000 customers in a targeted display campaign plus a 10,000-customer unlabeled pool, each with a 150-column browsing log and a 150-column app log built from hidden intent and loyalty, a harmless shared factor, covariates and dialled log-specific style | proximal causal inference, X-conditional ridge CCA as closed-form contrastive proxy learning (Hong, Gao & Liu 2026), PCA proxies losing the confounder under style, held-out canonical correlations to choose ridge and proxy count, proximal 2SLS vs proxies as covariates, Bayesian proximal IV with LKJ errors on sufficient statistics, compiled-once nutpie refits with `with_data`, label-free relevance check, in-sample fitting breaking exclusion, incompleteness with too few proxies |
+
+#### When the holdout leaks (E137)
+
+A video ad test on a million users leaks both ways: a retail media partner shows the ad to the holdout, and its deduplication suppresses some test-arm users who then never see it, so there are defiers and the Wald ratio is 17% low with a tight interval. E137 indexes the problem by the cross-world correlation of exposure, equivalently the defier share, after Tian, Liu, Liu & Wu (2026, arXiv 2611.32615): closed-form sharp bounds for the ATE and the LATE at every share, checked against a linear program over the 16 response types, with Balke-Pearl as a special case. A Dirichlet-multinomial posterior in PyMC carries the bounds as deterministics, with a feasibility guard for draws that contradict the data. The LATE keeps its sign at every share but the 3-point bar is lost above about 0.8% defiers; outside knowledge of the defier share is what tightens the answer, and a prior on the compliance types answers with the prior. Continues E101, where the noncompliance was one-sided. Runs in about 70 seconds, under 1.2 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E137** | When the holdout leaks: ad lift bounds without monotonicity via the cross-world correlation (Tian, Liu, Liu & Wu 2026) | Simulated randomised video ad test on 1,000,000 users with two-sided noncompliance, 3% defiers and a known truth; survey-sized replay with 5,000 per arm | principal strata, Wald/IV ratio, monotonicity, cross-world correlation, Balke-Pearl bounds, sharp ATE and LATE bounds, linear programming over response types, Dirichlet-multinomial, PyTensor deterministics, sensitivity analysis, latent response-type model |
 
 ### Data work (D-series)
 
