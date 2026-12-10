@@ -29,7 +29,7 @@ for every notebook, so this is optional. Later syncs drop it unless you repeat t
 
 ```
 notebooks/
-  examples/      E01-E92, E94-E137  modelling techniques; D01-D03 data preparation and analysis. Worked, narrated, executed.
+  examples/      E01-E92, E94-E141  modelling techniques; D01-D03 data preparation and analysis. Worked, narrated, executed.
   challenges/    C01-C15  your workspace. Tasks, empty cells, hints on request.
   solutions/     C01-C15  full reference solutions, executed, with commentary.
 ```
@@ -609,6 +609,38 @@ A video ad test on a million users leaks both ways: a retail media partner shows
 | | Topic | Data | Key techniques |
 |---|---|---|---|
 | **E137** | When the holdout leaks: ad lift bounds without monotonicity via the cross-world correlation (Tian, Liu, Liu & Wu 2026) | Simulated randomised video ad test on 1,000,000 users with two-sided noncompliance, 3% defiers and a known truth; survey-sized replay with 5,000 per arm | principal strata, Wald/IV ratio, monotonicity, cross-world correlation, Balke-Pearl bounds, sharp ATE and LATE bounds, linear programming over response types, Dirichlet-multinomial, PyTensor deterministics, sensitivity analysis, latent response-type model |
+
+#### The lift test that ended too soon (E138)
+
+A brand-lift panel shows that ad exposure adds about one site visit, but it ended before anyone could see 12-month revenue; the CRM file has revenue and a randomised reminder email, but no record of who saw the ad. Following Liu & Ghassami (2026, arXiv 2612.00715) in a linear simplification, one PyMC model joins the two files only through deterministics. The part of the effect that runs through visits (θ^M = βγ, with β from the email as an instrument) comes out at \$12.0 in both simulated worlds, even when unmeasured purchase intent drives both visits and revenue, while the surrogate-index shortcut gives \$18.6 or \$12.5 against a true total of \$22. The paper's covariance formula for the direct effect recovers it when nothing unmeasured drives revenue (replications average \$9.9 against a true \$10), but it reports \$86 when intent does, and no transport or posterior predictive check flags the problem. A weak email widens everything. Runs in about 30 seconds, under 0.8 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E138** | The lift test that ended too soon: long-term effects from separate treatment and outcome data (Liu & Ghassami 2026) | Simulated 50,000-user platform lift panel (exposure, 4-week visits) and 50,000-customer CRM file (randomised reminder email, visits, 12-month revenue) with a known truth, in two worlds with and without an unmeasured driver of revenue | data fusion, surrogate index, IV bridge function, natural indirect/direct effects, triangular IV likelihood with correlated errors, equi-covariance, deterministics joining independent likelihoods, posterior predictive checks, sensitivity sweep, weak instruments, low-rank mass matrix |
+
+#### Two studies, one interval (E139)
+
+A video campaign is measured twice, by the platform and in a clean room, and each study loses outcomes for a different slice of users, so each only bounds the lift; their intersection is tighter than either. E139 follows Balaji & Lehmann (2026, arXiv 2612.04164). Intersecting two 90% intervals under-covers when the bounds are close (0.90 instead of 0.95 at one end), and so does a PyMC posterior for the max and min of the bounds (0.80). The Šidák intersection, which equals Chernozhukov-Lee-Rosen without inequality selection, keeps its promise. Convex combinations of the bounds beat it only with the oracle weight; the valid sample-split version was wider in every setting tried, and its answer moves with the random split. A shared control group breaks the combination's variance but barely moves the intersection. Continues E137. Runs in about 60 seconds, under 0.8 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E139** | Two studies, one interval: combining bounds on the same lift (Balaji & Lehmann 2026; Chernozhukov, Lee & Rosen 2013) | Simulated pair of independent randomised lift studies of one video campaign (150,000 and 50,000 users per arm) with different missing-outcome patterns and a known truth | worst-case (Manski) bounds with missing outcomes, intersection bounds, Šidák intersection, CLR critical values, half-median-unbiased estimator, convex combinations with oracle weight, sample splitting, Dirichlet-multinomial with max/min deterministics, conjugate check, vectorised coverage simulation, dependent studies |
+
+#### Exposed but not on the list (E140)
+
+A platform's exposure log, matched to the CRM by hashed email, finds only about half of the exposed customers, so everyone unmatched is a mix of exposed and unexposed: the raw matched-versus-unmatched difference overstates the lift by half and the covariate-adjusted one understates it by a quarter. E140 derives the identification formula of Lee & Choi (2026, arXiv 2612.06966) for positive-unlabelled treatments, built on the SCAR idea from positive-unlabelled learning (Elkan & Noto 2008), and fits it in PyMC with the effect as a deterministic. The match rate is not identified: its posterior is the audit prior except for a feasibility bound, infeasible draws are masked, and the effect is reported as a curve against the match rate. AIPW from the efficient influence function agrees over 200 simulated campaigns and survives a wrong outcome model, but a match rate that varies with engagement, or matched customers who spend differently, biases the answer without leaving any trace in the data. Runs in about two minutes, under 1 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E140** | Exposed but not on the list: ad lift from a matched exposure log with positive-unlabelled treatments (Lee & Choi 2026) | Simulated CRM of 20,000 customers with engagement and membership confounders, a platform exposure log matched at a 55% rate, a 60-person audit panel and a known truth; 200 replicate campaigns | positive-unlabelled treatment, SCAR, match rate, dilution of matched-vs-unmatched contrasts, identification formula, effect as a PyTensor deterministic, unidentified parameter (posterior = prior), feasibility bound and masked draws, sensitivity curve, AIPW and efficient influence function, double robustness, SAR, sampling-independence sensitivity |
+
+#### When friends get the offer (E141)
+
+A grocery app's "bring a friend" offer is pitched on spillover: customers whose friends hold the offer spend more even without one. E141 measures that spillover on a 240-customer friendship ring over three months of targeted offers, in the simulation design of Li & Liu (2026, arXiv 2612.07015). A Bayesian g-formula in PyMC, simulated forward under mixed roll-out policies, carries the model-based answer; the paper's localized doubly robust AIPW with a graph sandwich variance is computed beside it in NumPy and graded over 400 simulated networks. A model that assumes no interference returns a confident zero spillover, which the doubly robust estimate refuses, and positivity sets the limit on roll-out shares far from the pilot's. Runs in about 30 seconds, under 0.9 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E141** | When friends get the offer: spillover effects over three waves with a Bayesian g-formula and localized doubly robust estimation (Li & Liu 2026) | Simulated "bring a friend" offer on a 240-customer friendship ring over three months, targeted on engagement and past spend, known truth (Li & Liu's design); 400 replicate networks | interference, exposure mapping, mixed interventions, Bayesian parametric g-formula, forward simulation, localized g-computation, AIPW, double robustness, graph sandwich variance, positivity, weight truncation, SUTVA |
 
 ### Data work (D-series)
 
