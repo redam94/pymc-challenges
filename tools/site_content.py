@@ -62,7 +62,7 @@ SERIES = [
                " areal neighbours, state-space models, self-exciting events, networks, phylogenies, and several "
                "imperfect instruments fused into one estimate."),
     dict(key="causal", title="Causal inference",
-         ids=["E20", "E34", "E35", "E63", "E66", "E101", "E102", "E103", "E107", "E134", "E135", "E136", "E137"],
+         ids=["E20", "E34", "E35", "E63", "E66", "E101", "E102", "E103", "E107", "E134", "E135", "E136", "E137", "E138", "E139", "E140", "E141"],
          intro="From association to what would have happened otherwise: quasi-experiments, synthetic control, "
                "mediation, causal discovery, online experiments, propensity scores graded against an experiment,"
                " and how much a hidden confounder could change the answer."),
@@ -120,7 +120,7 @@ SERIES_BY_KEY = {s["key"]: s for s in SERIES}
 # The examples under "Recently added" on the home page, newest first. Put a new example at the front.
 # recent_ids() adds any example numbered above everything listed here, so the section cannot fall
 # behind, and recent_intro() writes the sentence above the cards: there is no copy to keep in step.
-RECENT = ["E137", "E136", "E135", "E134", "E133", "E132", "E131", "E130", "E129", "E128", "E127", "E126", "E125", "E124", "E123","E122", "E121", "E120","E119", "E118", "E117", "E116", "E115", "E114", "E113", "E112", "E111", "E110", "E109", "E108", "E107", "E106", "E105", "E104", "E103", "E102", "E101", "E100", "E99", "E98", "E97", "E96", "E92", "E95", "E94", "E90", "E88", "E91", "E87", "E89"]
+RECENT = ["E141", "E140", "E139", "E138", "E137", "E136", "E135", "E134", "E133", "E132", "E131", "E130", "E129", "E128", "E127", "E126", "E125", "E124", "E123","E122", "E121", "E120","E119", "E118", "E117", "E116", "E115", "E114", "E113", "E112", "E111", "E110", "E109", "E108", "E107", "E106", "E105", "E104", "E103", "E102", "E101", "E100", "E99", "E98", "E97", "E96", "E92", "E95", "E94", "E90", "E88", "E91", "E87", "E89"]
 
 
 def _number(eid: str) -> int:
@@ -172,7 +172,7 @@ CARD_FIGURE = {
     "E108": "E108_usual_salt_intake.gif", "E109": 1, "E110": 1, "E111": 1, "E112": 1, "E113": 1, "E114": 1, "E115": 1,
     "E116": 1, "E117": 1, "E118": 9, "E119": 4, "E120": 10,
     "E121": 8, "E122": 2, "E123": 9, "E124": 5,
-    "E125": 3, "E126": 3, "E127": 2, "E128": 3, "E129": 8, "E130": 7, "E131": 3, "E132": 3, "E133": 5, "E134": 2, "E135": 3, "E136": 3, "E137": 3,
+    "E125": 3, "E126": 3, "E127": 2, "E128": 3, "E129": 8, "E130": 7, "E131": 3, "E132": 3, "E133": 5, "E134": 2, "E135": 3, "E136": 3, "E137": 3, "E138": 9, "E139": 4, "E140": 5, "E141": 5,
 }
 
 
@@ -707,6 +707,18 @@ def guide_page(ctx):
         ("A randomised test where the holdout leaks both ways",
          "Bounds without monotonicity, indexed by the defier share; a Dirichlet-multinomial posterior over the cells",
          f"{L('E137')}, {L('E101')}"),
+        ("The test ended before the long-term outcome arrived",
+         "Join the test and an outcome file with an instrument for the short-term outcome; IV bridge and direct-effect formula as deterministics",
+         f"{L('E138')}"),
+        ("Two studies each only bound the same effect",
+         "Šidák intersection of the bounds, convex combinations with an oracle or sample-split weight, checked by coverage simulation",
+         f"{L('E139')}, {L('E137')}"),
+        ("Only some treated units are labelled as treated",
+         "Positive-unlabelled treatment: identification from the match rate, a feasibility bound, AIPW and a sensitivity curve",
+         f"{L('E140')}"),
+        ("Treating one customer changes outcomes for their friends",
+         "Bayesian g-formula under mixed interventions beside localized doubly robust AIPW with a graph sandwich variance",
+         f"{L('E141')}"),
         ("The data cannot answer the question as asked",
          "Swap priors, run a fake-data check, then answer the decision or the nearest supported question",
          f"{L('E62')}"),
