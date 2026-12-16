@@ -29,7 +29,7 @@ for every notebook, so this is optional. Later syncs drop it unless you repeat t
 
 ```
 notebooks/
-  examples/      E01-E92, E94-E141  modelling techniques; D01-D03 data preparation and analysis. Worked, narrated, executed.
+  examples/      E01-E92, E94-E145  modelling techniques; D01-D03 data preparation and analysis. Worked, narrated, executed.
   challenges/    C01-C15  your workspace. Tasks, empty cells, hints on request.
   solutions/     C01-C15  full reference solutions, executed, with commentary.
 ```
@@ -641,6 +641,38 @@ A grocery app's "bring a friend" offer is pitched on spillover: customers whose 
 | | Topic | Data | Key techniques |
 |---|---|---|---|
 | **E141** | When friends get the offer: spillover effects over three waves with a Bayesian g-formula and localized doubly robust estimation (Li & Liu 2026) | Simulated "bring a friend" offer on a 240-customer friendship ring over three months, targeted on engagement and past spend, known truth (Li & Liu's design); 400 replicate networks | interference, exposure mapping, mixed interventions, Bayesian parametric g-formula, forward simulation, localized g-computation, AIPW, double robustness, graph sandwich variance, positivity, weight truncation, SUTVA |
+
+#### The loop that stops learning (E142)
+
+An MMM refit every week and spent exactly as its optimizer recommends keeps each channel at one point on its curve, so it stops learning about the channels it does not fund. E142 runs that loop for a year in a three-channel market with known S-shaped curves, after Orduz & De Rosa (2026, arXiv 2612.13736): an exact grid posterior of the same Bayesian model carries the 52 weekly refits, and PyMC with NUTS checks it on the history and at year end. Seven budget policies run over 20 seeds in a stationary market, a "hidden gem" market where the model starts confidently wrong about an unfunded channel, and a market that shifts mid-year. Aimed exploration costs about one point of revenue when the model is right and wins back about 15 points when it is wrong; random shifts, matched Thompson and UCB come out differently from the paper in this smaller market, and the notebook says why. Runs in under a minute, under 0.7 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E142** | The loop that stops learning: exploration in a weekly MMM budget loop (Orduz & De Rosa 2026) | Simulated three-channel market (TV, paid social, CTV) with Hill curves, known carryover and noise, 104 weeks of history and 52 weekly refit-and-spend cycles; stationary, hidden-gem and shock markets, 7 policies x 20 seeds | earning vs learning, greedy budget loop, exact grid posterior checked against NUTS, posterior-disagreement (directed) exploration, epsilon-greedy, Thompson sampling, UCB, regret against an oracle split, half-saturation uncertainty, misspecified prior |
+
+#### When the whole distribution moves (E143)
+
+A free-shipping threshold in one market changes the shape of its order-value distribution, not only its average, and synthetic control has to build a counterfactual distribution. E143 follows Kurisu, Zhou, Otsu & Müller (2026, arXiv 2612.10472) in Wasserstein space: Bayesian geodesic synthetic control with Dirichlet weights in PyMC (linking E34), Fréchet regression, augmented geodesic SC and geodesic synthetic difference-in-differences. The additive shortcut produces quantile curves that run downhill in most campaign weeks because order values cluster at price points, while geodesic transport stays valid by construction; augmentation and differencing cut plain synthetic control's error two to three times under a level gap, every method underestimates the true 4.7-point lift in orders above the threshold, and intervals under-cover in a 600-run study. Runs in about two minutes, under 0.7 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E143** | When the whole distribution moves: geodesic synthetic control for order-value distributions (Kurisu, Zhou, Otsu & Müller 2026) | Simulated order values in 25 DMAs over 22 weeks with a price point and a free-shipping threshold, a test DMA bigger and more seasonal than any donor, known counterfactual distributions; 6 scenarios x 100 runs | distributional outcomes, Wasserstein-2 geometry, quantile functions, Fréchet mean, Dirichlet synthetic-control weights, Fréchet regression, AGSC, GSDID, time weights, geodesic transport vs additive correction, quantile treatment effects, placebo-based intervals, coverage |
+
+#### Riders on the front door (E144)
+
+A front-door estimate of an ad's effect through site visits is often run with whatever else was logged thrown into the mediator set. E144 implements the necessary and sufficient graphical conditions of Freni, Henckel & Weichwald (2026, arXiv 2612.17270) in plain Python beside Pearl's criterion and Wu & Robeva's, and tests them on nine marketing scenarios: PyMC fits the two regressions the formula needs, with the front-door slope as a deterministic, exact checks run over random linear Gaussian models, and an exhaustive pass covers every four-node graph. An app install rides along harmlessly, a newsletter sign-up that shares a hidden cause with exposure breaks the estimate, a store visit has to be included, and no model-fit check tells them apart. Runs in under 1.5 minutes, about 1.1 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E144** | Riders on the front door: which logged variables a front-door estimate can carry (Freni, Henckel & Weichwald 2026) | Simulated linear Gaussian and binary ad-exposure data for nine scenario graphs (site visits, app installs, newsletter sign-ups, reviews, store visits, two channels), up to a million customers, known effects; 500 random models per graph; all 34,752 four-node graphs | front-door formula, m-separation in ADMGs, latent projection, Pearl's criterion, generalized front-door criterion, necessary and sufficient criterion N1-N4, reduction rules, linear Gaussian test of identification, Dirichlet posterior for the binary formula, constructing a valid mediator set |
+
+#### An instrument you only half trust (E145)
+
+A competitor's holdout randomly removes it from the auction for 40% of users, which raises our ad exposure and also lifts purchase directly, so the Wald estimate comes out precise and about twice the truth. E145 works through the analytical ATE bounds of Acerenza, Bartalotti, Wich & Kreider (2026, arXiv 2612.17164) for outcome-dependent instruments with signed monotonicity assumptions, with a Dirichlet-multinomial posterior in PyMC carrying the observed cells and every bound as a deterministic. The closed-form endpoint always contains the truth but is rarely tighter than Manski's no-assumption bound; the level-enhanced refinement, solved as a small linear program, gives a useful ceiling, and a wrong sign assumption shows up as an infeasible program rather than a wrong interval. Runs in under a minute, under 0.7 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E145** | An instrument you only half trust: ATE bounds when the instrument also moves the outcome (Acerenza, Bartalotti, Wich & Kreider 2026) | Simulated competitor auction holdout on 60,000 lapsed customers with binary exposure and purchase, a direct effect of the instrument and a known truth; 1,000 random worlds satisfying the assumptions; a wrong-sign world | outcome-dependent instruments, latent resistance and index sufficiency, marginal treatment effects, monotone instrumental variables, signed monotonicity in resistance, closed-form ATE bounds, Manski bounds, linear-program refinement, Dirichlet-multinomial posterior, bias of the Wald estimate, uncertainty about bounds vs the identified set |
 
 ### Data work (D-series)
 
