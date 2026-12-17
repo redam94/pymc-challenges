@@ -100,7 +100,7 @@ SERIES = [
                "in tissues). Also here: cell invasion in a scratch assay, and a neural localiser tried on a full"
                " super-resolution movie."),
     dict(key="media", title="Marketing and media",
-         ids=["E32", "E33", "E45", "E84", "E85", "E104", "E105", "E106"],
+         ids=["E32", "E33", "E45", "E84", "E85", "E104", "E105", "E106", "E146"],
          intro="Measurement for marketing decisions: a custom likelihood for spend that chases demand, "
                "hierarchical media mix models and a budget choice under uncertainty, one family for every "
                "response curve, who competes with whom, and when to spend before a sell-out or a release."),
@@ -120,7 +120,7 @@ SERIES_BY_KEY = {s["key"]: s for s in SERIES}
 # The examples under "Recently added" on the home page, newest first. Put a new example at the front.
 # recent_ids() adds any example numbered above everything listed here, so the section cannot fall
 # behind, and recent_intro() writes the sentence above the cards: there is no copy to keep in step.
-RECENT = ["E145", "E144", "E143", "E142", "E141", "E140", "E139", "E138", "E137", "E136", "E135", "E134", "E133", "E132", "E131", "E130", "E129", "E128", "E127", "E126", "E125", "E124", "E123","E122", "E121", "E120","E119", "E118", "E117", "E116", "E115", "E114", "E113", "E112", "E111", "E110", "E109", "E108", "E107", "E106", "E105", "E104", "E103", "E102", "E101", "E100", "E99", "E98", "E97", "E96", "E92", "E95", "E94", "E90", "E88", "E91", "E87", "E89"]
+RECENT = ["E146", "E145", "E144", "E143", "E142", "E141", "E140", "E139", "E138", "E137", "E136", "E135", "E134", "E133", "E132", "E131", "E130", "E129", "E128", "E127", "E126", "E125", "E124", "E123","E122", "E121", "E120","E119", "E118", "E117", "E116", "E115", "E114", "E113", "E112", "E111", "E110", "E109", "E108", "E107", "E106", "E105", "E104", "E103", "E102", "E101", "E100", "E99", "E98", "E97", "E96", "E92", "E95", "E94", "E90", "E88", "E91", "E87", "E89"]
 
 
 def _number(eid: str) -> int:
@@ -172,7 +172,7 @@ CARD_FIGURE = {
     "E108": "E108_usual_salt_intake.gif", "E109": 1, "E110": 1, "E111": 1, "E112": 1, "E113": 1, "E114": 1, "E115": 1,
     "E116": 1, "E117": 1, "E118": 9, "E119": 4, "E120": 10,
     "E121": 8, "E122": 2, "E123": 9, "E124": 5,
-    "E125": 3, "E126": 3, "E127": 2, "E128": 3, "E129": 8, "E130": 7, "E131": 3, "E132": 3, "E133": 5, "E134": 2, "E135": 3, "E136": 3, "E137": 3, "E138": 9, "E139": 4, "E140": 5, "E141": 5, "E142": 6, "E143": 7, "E144": 3, "E145": 2,
+    "E125": 3, "E126": 3, "E127": 2, "E128": 3, "E129": 8, "E130": 7, "E131": 3, "E132": 3, "E133": 5, "E134": 2, "E135": 3, "E136": 3, "E137": 3, "E138": 9, "E139": 4, "E140": 5, "E141": 5, "E142": 6, "E143": 7, "E144": 3, "E145": 2, "E146": 9,
 }
 
 
@@ -597,6 +597,9 @@ def guide_page(ctx):
     imperfect = rows([
         ("Values are missing", "Model the missingness jointly instead of dropping rows", f"{L('D02')}"),
         ("Measurements carry known error", "Measurement-error model; the error is data", f"{L('D02')}, {L('E17')}"),
+        ("Controls arrive monthly while the outcome is weekly, or a covariate is only a vendor's estimate",
+         "A calendar aggregation matrix, GP or proxy-aware disaggregation, a latent weekly path, and a measurement-error model with an exposure model",
+         f"{L('E146')}"),
         ("Species or cases can be missed", "Occupancy, N-mixture and capture–recapture models", f"{L('E28')}"),
         ("Raters disagree and there is no gold standard", "Latent class and Dawid-Skene models", f"{L('E69')}"),
         ("Two files with no shared key: which records are the same thing?",
