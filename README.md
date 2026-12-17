@@ -29,7 +29,7 @@ for every notebook, so this is optional. Later syncs drop it unless you repeat t
 
 ```
 notebooks/
-  examples/      E01-E92, E94-E145  modelling techniques; D01-D03 data preparation and analysis. Worked, narrated, executed.
+  examples/      E01-E92, E94-E146  modelling techniques; D01-D03 data preparation and analysis. Worked, narrated, executed.
   challenges/    C01-C15  your workspace. Tasks, empty cells, hints on request.
   solutions/     C01-C15  full reference solutions, executed, with commentary.
 ```
@@ -673,6 +673,14 @@ A competitor's holdout randomly removes it from the auction for 40% of users, wh
 | | Topic | Data | Key techniques |
 |---|---|---|---|
 | **E145** | An instrument you only half trust: ATE bounds when the instrument also moves the outcome (Acerenza, Bartalotti, Wich & Kreider 2026) | Simulated competitor auction holdout on 60,000 lapsed customers with binary exposure and purchase, a direct effect of the instrument and a known truth; 1,000 random worlds satisfying the assumptions; a wrong-sign world | outcome-dependent instruments, latent resistance and index sufficiency, marginal treatment effects, monotone instrumental variables, signed monotonicity in resistance, closed-form ATE bounds, Manski bounds, linear-program refinement, Dirichlet-multinomial posterior, bias of the Wald estimate, uncertainty about bounds vs the identified set |
+
+#### Weeks, months and guesses (E146)
+
+Sales and media are weekly, but the demand index and the regional price index arrive monthly and competitor spend only as a vendor's monthly estimate. E146 simulates 12 regions over three years with national TV and regional search and radio, and grades every way of handling the mismatch against the true return on spend. Forward filling the monthly controls leaves within-month demand in the residual, and search, bought on clicks, takes the credit (three times its true return). A day-weighted calendar matrix, GP interpolation, promotion-aware disaggregation and a joint latent HSGP repair it; the vendor estimate halves the competitor effect until a measurement-error model with an exposure model (and a sign constraint against a mirror mode) restores it; week effects make the national controls irrelevant but leave national TV identified only by regional delivery differences. Runs in about 3.5 minutes, under 1.4 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E146** | Weeks, months and guesses: an MMM on data of mixed granularity | Simulated retailer: weekly sales in 12 regions over 156 weeks, national TV and regional search and radio, a monthly national demand index, a monthly regional price index with weekly promotions, and a vendor's noisy monthly estimate of competitor spend; known weekly truth and returns | geometric adstock and saturation MMM, day-weighted week-to-month calendar matrix, forward fill as residual confounding, GP-conditional-mean interpolation (Denton), promotion-aware (Chow-Lin) disaggregation, joint latent HSGP observed through monthly averages, regression dilution, measurement-error model with an exposure model, sign-symmetry bimodality, sensitivity to vendor accuracy, week fixed effects and the identification of national media, grading against an oracle |
 
 ### Data work (D-series)
 
