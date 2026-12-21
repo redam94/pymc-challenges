@@ -62,7 +62,7 @@ SERIES = [
                " areal neighbours, state-space models, self-exciting events, networks, phylogenies, and several "
                "imperfect instruments fused into one estimate."),
     dict(key="causal", title="Causal inference",
-         ids=["E20", "E34", "E35", "E63", "E66", "E101", "E102", "E103", "E107", "E134", "E135", "E136", "E137", "E138", "E139", "E140", "E141", "E142", "E143", "E144", "E145"],
+         ids=["E20", "E34", "E35", "E63", "E66", "E101", "E102", "E103", "E107", "E134", "E135", "E136", "E137", "E138", "E139", "E140", "E141", "E142", "E143", "E144", "E145", "E147", "E148", "E149"],
          intro="From association to what would have happened otherwise: quasi-experiments, synthetic control, "
                "mediation, causal discovery, online experiments, propensity scores graded against an experiment,"
                " and how much a hidden confounder could change the answer."),
@@ -120,7 +120,7 @@ SERIES_BY_KEY = {s["key"]: s for s in SERIES}
 # The examples under "Recently added" on the home page, newest first. Put a new example at the front.
 # recent_ids() adds any example numbered above everything listed here, so the section cannot fall
 # behind, and recent_intro() writes the sentence above the cards: there is no copy to keep in step.
-RECENT = ["E146", "E145", "E144", "E143", "E142", "E141", "E140", "E139", "E138", "E137", "E136", "E135", "E134", "E133", "E132", "E131", "E130", "E129", "E128", "E127", "E126", "E125", "E124", "E123","E122", "E121", "E120","E119", "E118", "E117", "E116", "E115", "E114", "E113", "E112", "E111", "E110", "E109", "E108", "E107", "E106", "E105", "E104", "E103", "E102", "E101", "E100", "E99", "E98", "E97", "E96", "E92", "E95", "E94", "E90", "E88", "E91", "E87", "E89"]
+RECENT = ["E149", "E148", "E147", "E146", "E145", "E144", "E143", "E142", "E141", "E140", "E139", "E138", "E137", "E136", "E135", "E134", "E133", "E132", "E131", "E130", "E129", "E128", "E127", "E126", "E125", "E124", "E123","E122", "E121", "E120","E119", "E118", "E117", "E116", "E115", "E114", "E113", "E112", "E111", "E110", "E109", "E108", "E107", "E106", "E105", "E104", "E103", "E102", "E101", "E100", "E99", "E98", "E97", "E96", "E92", "E95", "E94", "E90", "E88", "E91", "E87", "E89"]
 
 
 def _number(eid: str) -> int:
@@ -172,7 +172,7 @@ CARD_FIGURE = {
     "E108": "E108_usual_salt_intake.gif", "E109": 1, "E110": 1, "E111": 1, "E112": 1, "E113": 1, "E114": 1, "E115": 1,
     "E116": 1, "E117": 1, "E118": 9, "E119": 4, "E120": 10,
     "E121": 8, "E122": 2, "E123": 9, "E124": 5,
-    "E125": 3, "E126": 3, "E127": 2, "E128": 3, "E129": 8, "E130": 7, "E131": 3, "E132": 3, "E133": 5, "E134": 2, "E135": 3, "E136": 3, "E137": 3, "E138": 9, "E139": 4, "E140": 5, "E141": 5, "E142": 6, "E143": 7, "E144": 3, "E145": 2, "E146": 9,
+    "E125": 3, "E126": 3, "E127": 2, "E128": 3, "E129": 8, "E130": 7, "E131": 3, "E132": 3, "E133": 5, "E134": 2, "E135": 3, "E136": 3, "E137": 3, "E138": 9, "E139": 4, "E140": 5, "E141": 5, "E142": 6, "E143": 7, "E144": 3, "E145": 2, "E146": 9, "E147": 3, "E148": 4, "E149": 4,
 }
 
 
@@ -734,6 +734,15 @@ def guide_page(ctx):
         ("The instrument also moves the outcome",
          "Analytical ATE bounds under signed monotonicity, Manski bounds and an LP refinement, on a Dirichlet-multinomial posterior",
          f"{L('E145')}"),
+        ("Rollout followed both store traits and a recent sales dip",
+         "Two-window estimator: factor loadings from an early window, entropy balancing on loadings and recent outcomes, jackknife errors",
+         f"{L('E147')}, {L('E34')}"),
+        ("A cost shock moves a continuous spend by different amounts in different markets",
+         "Local average causal effects (LACE1, LACE2) by cross-fitted DML and a joint PyMC model, Anderson-Rubin sets",
+         f"{L('E148')}, {L('E145')}"),
+        ("Does more spend lift the bad weeks or the good weeks?",
+         "Quantile dose-response curves with ReLU least-squares inverse-GPS weights and a weighted local-linear quantile regression",
+         f"{L('E149')}, {L('E135')}"),
         ("The data cannot answer the question as asked",
          "Swap priors, run a fake-data check, then answer the decision or the nearest supported question",
          f"{L('E62')}"),
