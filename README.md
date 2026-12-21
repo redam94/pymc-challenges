@@ -29,7 +29,7 @@ for every notebook, so this is optional. Later syncs drop it unless you repeat t
 
 ```
 notebooks/
-  examples/      E01-E92, E94-E146  modelling techniques; D01-D03 data preparation and analysis. Worked, narrated, executed.
+  examples/      E01-E92, E94-E149  modelling techniques; D01-D03 data preparation and analysis. Worked, narrated, executed.
   challenges/    C01-C15  your workspace. Tasks, empty cells, hints on request.
   solutions/     C01-C15  full reference solutions, executed, with commentary.
 ```
@@ -681,6 +681,30 @@ Sales and media are weekly, but the demand index and the regional price index ar
 | | Topic | Data | Key techniques |
 |---|---|---|---|
 | **E146** | Weeks, months and guesses: an MMM on data of mixed granularity | Simulated retailer: weekly sales in 12 regions over 156 weeks, national TV and regional search and radio, a monthly national demand index, a monthly regional price index with weekly promotions, and a vendor's noisy monthly estimate of competitor spend; known weekly truth and returns | geometric adstock and saturation MMM, day-weighted week-to-month calendar matrix, forward fill as residual confounding, GP-conditional-mean interpolation (Denton), promotion-aware (Chow-Lin) disaggregation, joint latent HSGP observed through monthly averages, regression dilution, measurement-error model with an exposure model, sign-symmetry bimodality, sensitivity to vendor accuracy, week fixed effects and the identification of national media, grading against an oracle |
+
+#### Two reasons a store gets the screen (E147)
+
+A grocery chain put retail-media screens in 160 of its 500 stores, picking big, growing stores and stores whose sales had just slipped. Difference-in-differences, interactive fixed effects and a lagged-sales model each give a confidently wrong lift curve. E147 rebuilds the two-window estimator of Wang & Xu (2026, arXiv 2612.19704): factor loadings from an early pre-period window, entropy balancing on those loadings plus the most recent sales, and delete-one jackknife errors. It tests the estimator on 900 simulated chains under three rollout rules, writes a Bayesian outcome-model version in PyMC, and handles a second rollout wave with sequential balancing. Runs in about 5 minutes, under 0.8 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E147** | Two reasons a store gets the screen: design-robust panel estimators when rollout follows both who a store is and how it just did (Wang & Xu 2026) | Simulated retail chain with a known truth: 500 stores, 60 pre-periods and 5 post-periods, rollout on latent store traits, on a recent sales dip, or both, with outcome dynamics and adstock-like carryover; 900 + 600 + 150 replicate chains | strict exogeneity vs sequential ignorability, cumulative treatment-history effects, post-treatment bias from lagged outcomes, interactive fixed effects, two-window IFE with dual entropy balancing, delete-one jackknife, placebo and balance diagnostics, PyMC multivariate outcome model (LKJ, QR), sequential balancing for staggered adoption |
+
+#### The markets that answer the auction (E148)
+
+A planner wants the marginal return on media spend, and the only clean variation comes from auction price shocks that move spend by very different amounts in different markets. E148 uses the local average causal effects of Chernozhukov, Fernández-Val, Newey & Quintas-Martinez (2026, arXiv 2612.25527) to show what OLS, linear 2SLS, LACE1 and LACE2 each estimate, estimates the LACEs by cross-fitted DML with Anderson-Rubin sets and by a joint first-stage and reduced-form model in PyMC, and finds that LACE2 needs trimming of near-zero first stages before it is usable. Runs in about 1.5 minutes, under 1 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E148** | The markets that answer the auction: local average causal effects with a continuous treatment and a continuous instrument (Chernozhukov, Fernández-Val, Newey & Quintas-Martinez 2026) | Simulated 5,000 market-weeks of spend and profit with hidden demand and a continuous auction-discount instrument, in five worlds (heterogeneous, separable, sign-flipping and two weak first stages); known AME, LACE1 and LACE2; 1,000 replicate data sets | LACE1 vs LACE2 vs the average marginal effect, what linear 2SLS weights, Model-PLB cross-fitted DML with influence-function standard errors, Anderson-Rubin confidence sets, joint first stage and reduced form in PyMC (LKJ, QR), trimming near-zero first stages, coverage simulation |
+
+#### Weak weeks and strong weeks (E149)
+
+E149 picks up E135's spend-response question for the weeks that go badly: quantile dose-response curves weighted by the ReLU least-squares inverse-GPS weights of Jiang, Li, Ma & Zhang (2026, arXiv 2612.26083). The weights beat every density-based weighting and give the lowest-RMSE curves, but they understate how much extra spend protects the sales floor, and a weighted asymmetric-Laplace posterior in PyMC undercovers in the tails. Runs in about 5 minutes, under 1.3 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E149** | Weak weeks and strong weeks: quantile dose-response curves with ReLU least-squares weights (Jiang, Li, Ma & Zhang 2026) | Simulated with a known truth: 2,000 market-weeks of a grocery chain's planned media spend and lopsided weekly sales (continuing E135), true quantile curves from 400,000 simulated weeks; 40 replicate data sets | quantile dose-response functions for a continuous treatment, ReLU least-squares inverse-GPS weights in JAX/optax vs Gaussian, kernel and right-family GPS, weighted local-linear quantile regression by MM, multiplier bootstrap, conditional quantile curves, a weighted asymmetric-Laplace Gibbs posterior in PyMC and its tail undercoverage |
 
 ### Data work (D-series)
 
