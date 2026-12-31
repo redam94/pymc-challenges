@@ -62,7 +62,7 @@ SERIES = [
                " areal neighbours, state-space models, self-exciting events, networks, phylogenies, and several "
                "imperfect instruments fused into one estimate."),
     dict(key="causal", title="Causal inference",
-         ids=["E20", "E34", "E35", "E63", "E66", "E101", "E102", "E103", "E107", "E134", "E135", "E136", "E137", "E138", "E139", "E140", "E141", "E142", "E143", "E144", "E145", "E147", "E148", "E149"],
+         ids=["E20", "E34", "E35", "E63", "E66", "E101", "E102", "E103", "E107", "E134", "E135", "E136", "E137", "E138", "E139", "E140", "E141", "E142", "E143", "E144", "E145", "E147", "E148", "E149", "E151", "E152", "E153", "E154"],
          intro="From association to what would have happened otherwise: quasi-experiments, synthetic control, "
                "mediation, causal discovery, online experiments, propensity scores graded against an experiment,"
                " and how much a hidden confounder could change the answer."),
@@ -100,7 +100,7 @@ SERIES = [
                "in tissues). Also here: cell invasion in a scratch assay, and a neural localiser tried on a full"
                " super-resolution movie."),
     dict(key="media", title="Marketing and media",
-         ids=["E32", "E33", "E45", "E84", "E85", "E104", "E105", "E106", "E146"],
+         ids=["E32", "E33", "E45", "E84", "E85", "E104", "E105", "E106", "E146", "E150"],
          intro="Measurement for marketing decisions: a custom likelihood for spend that chases demand, "
                "hierarchical media mix models and a budget choice under uncertainty, one family for every "
                "response curve, who competes with whom, and when to spend before a sell-out or a release."),
@@ -120,7 +120,7 @@ SERIES_BY_KEY = {s["key"]: s for s in SERIES}
 # The examples under "Recently added" on the home page, newest first. Put a new example at the front.
 # recent_ids() adds any example numbered above everything listed here, so the section cannot fall
 # behind, and recent_intro() writes the sentence above the cards: there is no copy to keep in step.
-RECENT = ["E149", "E148", "E147", "E146", "E145", "E144", "E143", "E142", "E141", "E140", "E139", "E138", "E137", "E136", "E135", "E134", "E133", "E132", "E131", "E130", "E129", "E128", "E127", "E126", "E125", "E124", "E123","E122", "E121", "E120","E119", "E118", "E117", "E116", "E115", "E114", "E113", "E112", "E111", "E110", "E109", "E108", "E107", "E106", "E105", "E104", "E103", "E102", "E101", "E100", "E99", "E98", "E97", "E96", "E92", "E95", "E94", "E90", "E88", "E91", "E87", "E89"]
+RECENT = ["E154", "E153", "E152", "E151", "E150", "E149", "E148", "E147", "E146", "E145", "E144", "E143", "E142", "E141", "E140", "E139", "E138", "E137", "E136", "E135", "E134", "E133", "E132", "E131", "E130", "E129", "E128", "E127", "E126", "E125", "E124", "E123","E122", "E121", "E120","E119", "E118", "E117", "E116", "E115", "E114", "E113", "E112", "E111", "E110", "E109", "E108", "E107", "E106", "E105", "E104", "E103", "E102", "E101", "E100", "E99", "E98", "E97", "E96", "E92", "E95", "E94", "E90", "E88", "E91", "E87", "E89"]
 
 
 def _number(eid: str) -> int:
@@ -172,7 +172,7 @@ CARD_FIGURE = {
     "E108": "E108_usual_salt_intake.gif", "E109": 1, "E110": 1, "E111": 1, "E112": 1, "E113": 1, "E114": 1, "E115": 1,
     "E116": 1, "E117": 1, "E118": 9, "E119": 4, "E120": 10,
     "E121": 8, "E122": 2, "E123": 9, "E124": 5,
-    "E125": 3, "E126": 3, "E127": 2, "E128": 3, "E129": 8, "E130": 7, "E131": 3, "E132": 3, "E133": 5, "E134": 2, "E135": 3, "E136": 3, "E137": 3, "E138": 9, "E139": 4, "E140": 5, "E141": 5, "E142": 6, "E143": 7, "E144": 3, "E145": 2, "E146": 9, "E147": 3, "E148": 4, "E149": 4,
+    "E125": 3, "E126": 3, "E127": 2, "E128": 3, "E129": 8, "E130": 7, "E131": 3, "E132": 3, "E133": 5, "E134": 2, "E135": 3, "E136": 3, "E137": 3, "E138": 9, "E139": 4, "E140": 5, "E141": 5, "E142": 6, "E143": 7, "E144": 3, "E145": 2, "E146": 9, "E147": 3, "E148": 4, "E149": 4, "E150": 2, "E151": 2, "E152": 8, "E153": 3, "E154": 7,
 }
 
 
@@ -743,6 +743,21 @@ def guide_page(ctx):
         ("Does more spend lift the bad weeks or the good weeks?",
          "Quantile dose-response curves with ReLU least-squares inverse-GPS weights and a weighted local-linear quantile regression",
          f"{L('E149')}, {L('E135')}"),
+        ("A channel has never been switched off and finance wants its total ROI",
+         "Total vs marginal ROI in a Bayesian MMM, a two-prior saturation test, and staggered dark weeks with week effects",
+         f"{L('E150')}, {L('E33')}"),
+        ("A one-market geo test, and a regional shock tilts across the map after launch",
+         "Check the barycentre of the synthetic control weights; 2S-Synth, placebo launches, or a PyMC shock surface learned from the other markets",
+         f"{L('E151')}, {L('E34')}"),
+        ("Every market's spend changed, so there is no untouched control group",
+         "Changes-in-changes with a continuous treatment: quasi-stayers, a stable copula and rank shifts, beside a random-coefficients model in PyMC",
+         f"{L('E152')}, {L('E149')}"),
+        ("A staggered rollout's event study looks good, but units may have been picked for reasons nobody recorded",
+         "Omitted-variable-bias bounds with one selection dial for ATT, ATE and ATU, robustness values against benchmarks, a PyMC shared-path bias model",
+         f"{L('E153')}, {L('E147')}"),
+        ("A treatment is switched on and off over time and its effect spills into neighbouring intervals",
+         "Switchbacks, or five-minute flips read with an augmented truncated policy gradient; a distributed-lag displacement model in PyMC",
+         f"{L('E154')}, {L('E104')}"),
         ("The data cannot answer the question as asked",
          "Swap priors, run a fake-data check, then answer the decision or the nearest supported question",
          f"{L('E62')}"),

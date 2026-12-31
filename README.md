@@ -29,7 +29,7 @@ for every notebook, so this is optional. Later syncs drop it unless you repeat t
 
 ```
 notebooks/
-  examples/      E01-E92, E94-E149  modelling techniques; D01-D03 data preparation and analysis. Worked, narrated, executed.
+  examples/      E01-E92, E94-E154  modelling techniques; D01-D03 data preparation and analysis. Worked, narrated, executed.
   challenges/    C01-C15  your workspace. Tasks, empty cells, hints on request.
   solutions/     C01-C15  full reference solutions, executed, with commentary.
 ```
@@ -705,6 +705,46 @@ E149 picks up E135's spend-response question for the weeks that go badly: quanti
 | | Topic | Data | Key techniques |
 |---|---|---|---|
 | **E149** | Weak weeks and strong weeks: quantile dose-response curves with ReLU least-squares weights (Jiang, Li, Ma & Zhang 2026) | Simulated with a known truth: 2,000 market-weeks of a grocery chain's planned media spend and lopsided weekly sales (continuing E135), true quantile curves from 400,000 simulated weeks; 40 replicate data sets | quantile dose-response functions for a continuous treatment, ReLU least-squares inverse-GPS weights in JAX/optax vs Gaussian, kernel and right-family GPS, weighted local-linear quantile regression by MM, multiplier bootstrap, conditional quantile curves, a weighted asymmetric-Laplace Gibbs posterior in PyMC and its tail undercoverage |
+
+#### What the silence was worth (E150)
+
+A brand that never stops advertising asks for a channel's total ROI, and the answer hangs on sales at zero spend, which its data never show. E150 rebuilds the simulation study of Quintero & Lesaffre (2026, arXiv 2612.22312): always-on budgets recover marginal ROI but leave total ROI low and driven by the saturation prior, and four dark weeks a year do the work of twenty extra regions. It then prices the dark weeks against the keep-or-cut decisions they improve, and shows how dark weeks in the slow season inflate ROI until regions are staggered and week effects added. Runs in about 4 minutes, under 1.4 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E150** | What the silence was worth: dark weeks and total ROI in a Bayesian marketing mix model (Quintero & Lesaffre 2026) | Simulated iced-tea brand with a known truth: 10 regions x 104 weeks, 3 channels, always-on, blackout and pulse calendars at a fixed budget; 2,150 replicate fits, including 30-region, national and seasonal versions | total vs marginal ROI, normalised adstock and tanh saturation in PyMC, prior predictive for ROI, Rao-Blackwellised adaptive importance sampling checked against NUTS, bias/RMSE/coverage, saturation-prior sensitivity, regret vs price of dark weeks, staggered blackouts with week effects |
+
+#### The shock had a direction (E151)
+
+A coffee chain tests a campaign in one of 225 trade areas, and a cold front tilts sales across the map the week it starts. Synthetic control fits ten pre-launch weeks almost perfectly and still reports a lift of 3.3 against a true 2, because its donors sit to one side. E151 rebuilds the bounds, placebo rule and two-stage estimator (2S-Synth) of Grossi (2026, arXiv 2612.32471), which puts the donors' barycentre on the test market before fitting, and replicates the paper's simulation table on 2,800 regions, misses included. A PyMC spatial regression then learns the shock from the untouched markets and has lower error than 2S-Synth in 17 of 19 simulated worlds. Runs in about 3.5 minutes, under 0.8 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E151** | The shock had a direction: synthetic control when the donors sit to one side of the test market (Grossi 2026) | Simulated with a known truth: 225 trade areas on a 5 km grid, 10 weeks before and 5 after a one-market campaign, a post-launch regional shock and local spillovers; 14 scenarios x 200 regions, 19 worlds x 100 for the PyMC model | spatial, residual and spillover error decomposition, barycentre bounds, identification region and breakdown values, 2S-Synth by non-negative least squares, ring-based spillover range, placebo launches, PyMC spatial regression (plane, HSGP, spillover rings, pre-launch path) with an exact grid check |
+
+#### The year nobody stood still (E152)
+
+A restaurant chain changed the media budget in all 2,000 of its markets between two years, so there is no untouched group, and difference-in-differences returns the average of a boom year's return and this year's. E152 rebuilds the changes-in-changes estimator for a continuous treatment of Chen (2026, arXiv 2612.32154): quasi-stayers identify what the year did, and a stable Gaussian copula plus the shift in budget ranks identifies selection. It reruns the paper's Table 1 on 1,500 simulated chains, shows that pooling the copula slope cuts the error by about a third, and breaks the method in three worlds. A correlated random-coefficients model in PyMC is tighter, tests copula stability and picks the markets worth funding, but is confidently wrong when sales are skewed. Runs in about 4 minutes, under 1 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E152** | The year nobody stood still: changes-in-changes when every market's spend moved (Chen 2026) | Simulated 2,000 local markets over two years with known quantile curves, every budget changed and a year that rescales sales; five worlds; 1,500 + 120 + 500 replicate chains | TWFE with a continuous dose, quasi-stayers, stable Gaussian copula, probit distribution regression with natural splines, pooled copula slope, quantile effects, market bootstrap, rank-gap diagnostic, correlated random coefficients in PyMC (LKJ, traits integrated out), posterior check of copula stability, market-level targeting |
+
+#### Enough to make it go away (E153)
+
+A coffee chain's ordering app reached cafes in three waves, the event study looks convincing, and the finance chief asks how much hidden selection would make it vanish. E153 rebuilds the sensitivity analysis of Bach, Chernozhukov, Klaassen, Kueck, Mattes & Spindler (2026, arXiv 2612.31299): one dial, the share of the adoption decision due to a hidden trait, read for adopters, everyone and those not yet reached, with stacking, benchmarks and robustness values. It checks the bounds on 4,000 simulated panels, then asks in PyMC how much of the bias later waves' pre-trends can remove, and shows a lottery wave that defeats the correction. Runs in about 4 minutes, under 1.2 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E153** | Enough to make it go away: one dial for hidden selection in a staggered rollout (Bach, Chernozhukov, Klaassen, Kueck, Mattes & Spindler 2026) | Simulated coffee chain with a known truth: 5,000 cafes, 5 quarters, 3 launch waves, one hidden trait with a drifting payoff; 2,000 + 2,000 + 1,000 replicate panels | cross-fitted doubly robust ATT(g,t), omitted variable bias formula, quasi-Gaussian calibration for ATT/ATE/ATU, stacking, benchmarks, robustness values, contour plot, coverage study, pre-trend limits, PyMC bias models (dial priors, shared hidden path) with exact grid check |
+
+#### The voucher that crowds out its own orders (E154)
+
+A food-delivery app flips a voucher every five minutes and sees eight extra orders per interval, but at meal times most of them take a courier from a neighbouring order, and the true effect is three. E154 rebuilds the augmented truncated policy gradient of McCloskey, Xing, Badanidiyuru, Becker, Harris, Wager & Johari (2026, arXiv 2612.32477) on a simulated city with known truth, compares it with switchbacks of seven block lengths, and shows two baselines that silently leak. A distributed-lag displacement model in PyMC cuts the error by more than a third, and a voucher that borrows orders from later in the day defeats both. Runs in about 2 minutes, under 1.8 GB.
+
+| | Topic | Data | Key techniques |
+|---|---|---|---|
+| **E154** | The voucher that crowds out its own orders: quickback experiments and augmented truncated policy gradients (McCloskey, Xing, Badanidiyuru, Becker, Harris, Wager & Johari 2026) | Simulated food-delivery city with a known truth: 4,032 five-minute intervals, limited couriers, a carry-over queue and late cancellations; 400 replicate cities with four voucher-free weeks each | interference over time, switchback block length, policy gradient with truncation (k, l), augmentation with pre-flip baselines, leakage from backfilled features, variance-optimal baseline, Newey-West coverage, PyMC distributed-lag displacement kernel (softmax weights, bounded cannibalisation, AR errors), local vs global effect, profit by daypart |
 
 ### Data work (D-series)
 
